@@ -1,8 +1,9 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D Walkthrough - Type A</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d2233;font-family:sans-serif}
+<style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#1d2233;font-family:sans-serif}
 #ui{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
-button{padding:10px 14px;border:0;border-radius:8px;background:#e8d8c4;font-size:15px}
+canvas{touch-action:none;display:block}
+button{touch-action:manipulation;padding:10px 14px;border:0;border-radius:8px;background:#e8d8c4;font-size:15px}
 #pad{position:fixed;bottom:14px;left:14px;display:none;z-index:2}
 #pad button{width:56px;height:56px;margin:3px;opacity:.8}
 #h{color:#e8d8c4;position:fixed;bottom:8px;right:10px;font-size:12px}</style></head><body>
@@ -117,14 +118,16 @@ b1.onclick=()=>{mode='doll';ceil.visible=false;pad.style.display='none';upd()};
 window.go=(x,y,a)=>{px=X(x);pz=Z(y);yaw=a};
 b2.onclick=()=>{mode='walk';ceil.visible=true;px=X(960);pz=Z(1330);yaw=.12;pit=0;pad.style.display='block';upd()};
 b3.onclick=()=>{ceil.visible=!ceil.visible};
-let dr=null;const cv=R.domElement;
-cv.onpointerdown=e=>{dr=[e.clientX,e.clientY]};addEventListener('pointerup',()=>dr=null);
-addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr[0],dy=e.clientY-dr[1];dr=[e.clientX,e.clientY];
-if(mode=='doll'){az-=dx*.008;el=Math.max(.15,Math.min(1.5,el+dy*.008))}else{yaw-=dx*.006;pit=Math.max(-1.2,Math.min(1.2,pit-dy*.006))}upd()});
-cv.addEventListener('wheel',e=>{dist=Math.max(4,Math.min(25,dist+e.deltaY*.01));upd()});
-let pd=0;cv.addEventListener('touchmove',e=>{if(e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)dist=Math.max(4,Math.min(25,dist-(d-pd)*.03));pd=d;upd()}});cv.addEventListener('touchend',()=>pd=0);
+const cv=R.domElement;const ptr=new Map();let pd=0;
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0};
+const endp=e=>{ptr.delete(e.pointerId);pd=0};cv.onpointerup=cv.onpointercancel=endp;
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;e.preventDefault();
+if(ptr.size==2){const o=[...ptr.entries()].find(([k])=>k!=e.pointerId)[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);const d=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(pd)dist=Math.max(4,Math.min(25,dist-(d-pd)*.03));pd=d;upd();return}
+const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+if(mode=='doll'){az-=dx*.008;el=Math.max(.15,Math.min(1.5,el+dy*.008))}else{yaw-=dx*.006;pit=Math.max(-1.2,Math.min(1.2,pit-dy*.006))}upd()};
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(4,Math.min(25,dist+e.deltaY*.01));upd()},{passive:false});
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>keys['_'+k]=1;b.onpointerup=b.onpointerleave=()=>keys['_'+k]=0});
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>keys['_'+k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys['_'+k]=0;b.oncontextmenu=e=>e.preventDefault()});
 function blocked(x,z){const m=.16;return x<.15||x>W-.1||z<.15||z>D-.1||z>Z(1690)||(x>X(945)&&z>Z(1660))||solids.some(w=>x>X(w[0])-m&&x<X(w[2])+m&&z>Z(w[1])-m&&z<Z(w[3])+m)}
 function loop(){requestAnimationFrame(loop);if(mode=='walk'){let f=(keys.w||keys.arrowup||keys._f?1:0)-(keys.s||keys.arrowdown||keys._b?1:0),s=(keys.d||keys.arrowright||keys._r?1:0)-(keys.a||keys.arrowleft||keys._l?1:0);
 if(keys.arrowleft||keys._l){yaw+=.03;s=0}if(keys.arrowright||keys._r){yaw-=.03;s=0}
