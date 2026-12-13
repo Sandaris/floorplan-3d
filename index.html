@@ -124,7 +124,7 @@ item('gbed','single bed (915x1900)',1450,4777,2365,6677,.4,0x8a6f5a);mb(1475,480
 item('gwrobe','guest wardrobe (600 deep)',1450,4485,2260,5085,2.1,new T.MeshLambertMaterial({color:0x8b7058,transparent:true,opacity:.6}));
 mb(1450,4777,2260,5085,.02,0xe02020,2.11);
 // guest door swing as drawn on the new plan (arc only, walls/doors unchanged)
-{const pts=[];for(let i=0;i<=30;i++){const a=(180+90*i/30)*Math.PI/180;pts.push(new T.Vector3(X(P(3200+790*Math.cos(a))),.03,Z(Q(5258+790*Math.sin(a)))))}root.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x6b4a2a})))}
+{const pts=[];for(let i=0;i<=30;i++){const a=(90+90*i/30)*Math.PI/180;pts.push(new T.Vector3(X(P(3200+790*Math.cos(a))),.03,Z(Q(4460+790*Math.sin(a)))))}root.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x6b4a2a})))}
 // ---- yard AC outdoor unit (X box) and AC shaft
 function xbox(a,b,c,d,h){box(a,b,c,d,h,0xb8bcc0);for(const s of [1,-1]){const dx=(c-a)*KX,dz=(d-b)*KZ,m=new T.Mesh(new T.BoxGeometry(Math.hypot(dx,dz),.02,.03),mat(0x333333));m.position.set((X(a)+X(c))/2,h+.01,(Z(b)+Z(d))/2);m.rotation.y=s*Math.atan2(dz,dx);root.add(m)}}
 xbox(402,1553,515,1663,.7);xbox(727,153,765,240,H);
@@ -141,7 +141,7 @@ const PAIRS=[['gbed','gwrobe'],['bed','desk'],['bed','chair'],['mTop','bed'],['b
 ['bench','rig'],['cab','rig'],['cab','part'],['rig','part'],['lTop','stand'],['fridge','counter'],['bar','counter'],
 ['gbed','gR']];
 // doors: [name, hinge x, hinge y, radius, start deg, end deg] (0=east, 90=south)
-const DOORS=[['Master door',3160,3170,935,180,270],['Guest door (as drawn on new plan)',3200,5258,790,180,270],['Entrance door',6260,7743,1127,180,270],['Yard door',2628,6940,720,90,180]];
+const DOORS=[['Master door',3160,3170,935,180,270],['Guest door (as drawn on new plan)',3200,4460,790,90,180],['Entrance door',6260,7743,1127,180,270],['Yard door',2628,6940,720,90,180]];
 const rows=[];
 for(const [a,b] of PAIRS){const g=gap(a,b);const t=g.d<0?'OVERLAP '+(-g.d)+' mm':g.d+' mm';rows.push({lv:g.d<0?0:g.d<300?1:g.d<600?2:3,d:g.d,t:IT[a].n+' ↔ '+IT[b].n+': '+t,box:g.box})}
 for(const [n,hx,hy,r,a0,a1] of DOORS){let near=1e9,who='';for(const k in IT){if(WALLS[k])continue;const q=IT[k].r;for(let i=0;i<=60;i++){const a=(a0+(a1-a0)*i/60)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);for(let u=0;u<=2000;u+=10){const x=hx+u*c,y=hy+u*s;if(x>=q[0]&&x<=q[2]&&y>=q[1]&&y<=q[3]){if(u-r<near){near=u-r;who=IT[k].n}break}}}}
